@@ -4,11 +4,13 @@ import {
   AlertTriangle,
   CheckCircle2,
   CreditCard,
+  LogOut,
   Shield,
   Users,
   Wrench,
   XCircle,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
@@ -28,9 +30,10 @@ const TABS = [
 ];
 
 export default function AdminDashboardPage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { t } = useI18n();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [tab, setTab] = useState('overview');
   const [overview, setOverview] = useState(null);
@@ -128,6 +131,17 @@ export default function AdminDashboardPage() {
               Signed in as <strong>{user.admin_role || 'admin'}</strong> ({user.email})
             </p>
           </div>
+          <button
+            onClick={async () => {
+              await logout();
+              showToast('Signed out successfully.', 'info');
+              navigate('/');
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-sos-50 shadow-card text-xs font-extrabold text-sos-600 transition"
+          >
+            <LogOut className="w-4 h-4" />
+            {t('logout')}
+          </button>
         </div>
 
         {/* Horizontal Tab Pills */}

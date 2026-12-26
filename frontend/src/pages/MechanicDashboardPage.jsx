@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Crosshair,
+  LogOut,
   Navigation,
   Phone,
   Power,
@@ -9,6 +10,7 @@ import {
   Wrench,
   XCircle,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
@@ -24,9 +26,10 @@ const NEXT_STATUS_MAP = {
 };
 
 export default function MechanicDashboardPage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { t } = useI18n();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
   const [offers, setOffers] = useState([]);
@@ -213,6 +216,17 @@ export default function MechanicDashboardPage() {
             >
               <Power className="w-4 h-4" />
               {profile?.availability?.is_online ? 'Online' : 'Go Online'}
+            </button>
+            <button
+              onClick={async () => {
+                await logout();
+                showToast('Signed out successfully.', 'info');
+                navigate('/');
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-sos-50 shadow-card text-xs font-extrabold text-sos-600 transition"
+            >
+              <LogOut className="w-4 h-4" />
+              {t('logout')}
             </button>
           </div>
         </div>

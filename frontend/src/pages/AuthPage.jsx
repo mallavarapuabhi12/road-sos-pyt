@@ -15,8 +15,14 @@ export default function AuthPage() {
   const { t, lang } = useI18n();
   const { showToast } = useToast();
 
-  const [mode, setMode] = useState('login'); // login | register_user | register_mechanic | forgot
-  const [loginRole, setLoginRole] = useState('user');
+  const initialMode = ['login', 'register_user', 'register_mechanic', 'forgot'].includes(params.get('mode'))
+    ? params.get('mode')
+    : 'login';
+  const initialRole = ['user', 'mechanic', 'admin'].includes(params.get('role'))
+    ? params.get('role')
+    : 'user';
+  const [mode, setMode] = useState(initialMode); // login | register_user | register_mechanic | forgot
+  const [loginRole, setLoginRole] = useState(initialRole);
   const [busy, setBusy] = useState(false);
 
   const [form, setForm] = useState({
@@ -72,7 +78,7 @@ export default function AuthPage() {
         if (nextPath) navigate(nextPath);
         else if (loggedUser.role === 'mechanic') navigate('/mechanic');
         else if (loggedUser.role === 'admin') navigate('/admin');
-        else navigate('/');
+        else navigate('/dashboard');
       } else if (mode === 'register_user') {
         await registerUser({
           full_name: form.full_name,
@@ -82,7 +88,7 @@ export default function AuthPage() {
           language: lang,
         });
         showToast('Account created successfully!', 'success');
-        navigate(nextPath || '/');
+        navigate(nextPath || '/dashboard');
       } else if (mode === 'register_mechanic') {
         await registerMechanic({
           full_name: form.full_name,
